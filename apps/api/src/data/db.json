@@ -1,0 +1,431 @@
+{
+  "users": [
+    {
+      "id": "u_teacher_1",
+      "role": "teacher",
+      "name": "Teacher One",
+      "email": "teacher@example.com"
+    },
+    {
+      "id": "u_student_1",
+      "role": "student",
+      "name": "Student One",
+      "email": "student@example.com"
+    }
+  ],
+  "classes": [
+    {
+      "id": "c_1",
+      "name": "Math 101",
+      "section": "A",
+      "teacherId": "u_teacher_1",
+      "joinCode": "JOIN-MATH-101"
+    },
+    {
+      "id": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+      "name": "Math 69",
+      "section": "Einstein",
+      "teacherId": "u_teacher_1",
+      "joinCode": "MATH-69-EINSTEIN-1C99"
+    }
+  ],
+  "enrollments": [
+    {
+      "id": "e_1",
+      "classId": "c_1",
+      "studentId": "u_student_1",
+      "status": "active"
+    },
+    {
+      "id": "e_8e215e56-c984-4fd6-a537-bcc917a1b953",
+      "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+      "studentId": "u_student_1",
+      "status": "active"
+    }
+  ],
+  "activities": [
+    {
+      "id": "a_1",
+      "classId": "c_1",
+      "type": "assignment",
+      "title": "Homework 1",
+      "description": "Answer the questions in the worksheet.",
+      "dueAt": null,
+      "maxPoints": 10,
+      "publishedAt": "2025-12-12T00:00:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "a_919c801d-4bf4-49ef-8883-526a9f2e2e6e",
+      "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+      "type": "assignment",
+      "title": "Hehe",
+      "description": "",
+      "dueAt": null,
+      "maxPoints": 10,
+      "publishedAt": "2025-12-12T10:59:01.765Z",
+      "archivedAt": null
+    },
+    {
+      "id": "a_4355a019-2e8b-49c8-a37b-4a43c7dcb1b5",
+      "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+      "type": "assignment",
+      "title": "Nyahaha",
+      "description": "",
+      "dueAt": null,
+      "maxPoints": 10,
+      "publishedAt": "2025-12-12T11:14:26.713Z",
+      "archivedAt": null
+    },
+    {
+      "id": "a_814d34c0-4a1c-4c3e-bd5e-f2bc8402de82",
+      "classId": "c_1",
+      "type": "assignment",
+      "title": "Hahaha",
+      "description": "",
+      "dueAt": null,
+      "maxPoints": 10,
+      "publishedAt": "2025-12-12T11:25:46.993Z",
+      "archivedAt": null
+    },
+    {
+      "id": "a_2717efed-53b0-464c-ac02-e3c02b50d17a",
+      "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+      "type": "assignment",
+      "title": "kukuku",
+      "description": "",
+      "dueAt": null,
+      "maxPoints": 10,
+      "publishedAt": "2025-12-12T11:46:08.175Z",
+      "archivedAt": null
+    },
+    {
+      "id": "a_2170d8c1-89f3-45be-94b5-b3e4d6c7fae9",
+      "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+      "type": "assignment",
+      "title": "kekekekek",
+      "description": "",
+      "dueAt": null,
+      "maxPoints": 10,
+      "publishedAt": "2025-12-12T11:46:15.089Z",
+      "archivedAt": null
+    }
+  ],
+  "submissions": [
+    {
+      "id": "s_200b29cf-66a7-4f1d-8891-3764777a8aa2",
+      "activityId": "a_919c801d-4bf4-49ef-8883-526a9f2e2e6e",
+      "studentId": "u_student_1",
+      "status": "submitted",
+      "bodyText": "hahaha",
+      "submittedAt": "2025-12-12T11:01:36.434Z",
+      "updatedAt": "2025-12-12T11:10:00.261Z"
+    },
+    {
+      "id": "s_0b11e8d8-0d46-4cd3-9201-616daff6604e",
+      "activityId": "a_1",
+      "studentId": "u_student_1",
+      "status": "submitted",
+      "bodyText": "Watdafuk",
+      "submittedAt": "2025-12-12T11:08:02.146Z",
+      "updatedAt": "2025-12-12T11:08:02.146Z"
+    },
+    {
+      "id": "s_5aa09d06-d249-49fc-9ed2-a6791a7450b5",
+      "activityId": "a_4355a019-2e8b-49c8-a37b-4a43c7dcb1b5",
+      "studentId": "u_student_1",
+      "status": "submitted",
+      "bodyText": "meow",
+      "submittedAt": "2025-12-12T11:14:48.448Z",
+      "updatedAt": "2025-12-12T11:14:48.448Z"
+    },
+    {
+      "id": "s_a9162cc9-32e7-4e8a-99b9-b3f2d335ed8e",
+      "activityId": "a_814d34c0-4a1c-4c3e-bd5e-f2bc8402de82",
+      "studentId": "u_student_1",
+      "status": "submitted",
+      "bodyText": "nhaha",
+      "attachments": [
+        {
+          "id": "f_9b8b7368-6f06-4526-90ab-7ebe9b82a68d",
+          "originalName": "Application Letter.docx",
+          "storedName": "32c7890c-f1fb-4b20-9556-473987a61405.docx",
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "size": 15252,
+          "uploadedAt": "2025-12-12T11:26:08.932Z"
+        }
+      ],
+      "submittedAt": "2025-12-12T11:26:08.932Z",
+      "updatedAt": "2025-12-12T11:45:03.736Z"
+    },
+    {
+      "id": "s_e3bdb5a3-c02e-49b2-bd53-3d18cfc6e956",
+      "activityId": "a_2717efed-53b0-464c-ac02-e3c02b50d17a",
+      "studentId": "u_student_1",
+      "status": "submitted",
+      "bodyText": "lmao",
+      "submittedAt": "2025-12-12T11:46:56.713Z",
+      "updatedAt": "2025-12-12T11:46:56.713Z"
+    },
+    {
+      "id": "s_321f6f53-9d6e-4421-a9d1-2842e44b990b",
+      "activityId": "a_2170d8c1-89f3-45be-94b5-b3e4d6c7fae9",
+      "studentId": "u_student_1",
+      "status": "submitted",
+      "bodyText": "hahewah",
+      "submittedAt": "2025-12-12T11:47:02.633Z",
+      "updatedAt": "2025-12-12T11:47:02.633Z"
+    }
+  ],
+  "grades": [
+    {
+      "id": "g_fa482dda-547a-41e7-9684-f20b8aaf926c",
+      "submissionId": "s_200b29cf-66a7-4f1d-8891-3764777a8aa2",
+      "score": 10,
+      "feedback": "Pukinangninamo",
+      "gradedBy": "u_teacher_1",
+      "returnedAt": "2025-12-12T11:07:35.874Z",
+      "updatedAt": "2025-12-12T11:07:35.874Z"
+    },
+    {
+      "id": "g_ab8fa4f7-3e25-405b-a12b-c330df3920aa",
+      "submissionId": "s_5aa09d06-d249-49fc-9ed2-a6791a7450b5",
+      "score": 6,
+      "feedback": "Crazy",
+      "gradedBy": "u_teacher_1",
+      "returnedAt": "2025-12-12T11:15:17.841Z",
+      "updatedAt": "2025-12-12T11:15:17.841Z"
+    },
+    {
+      "id": "g_4588b5c8-b94b-4ff9-a103-85b85ab34714",
+      "submissionId": "s_a9162cc9-32e7-4e8a-99b9-b3f2d335ed8e",
+      "score": 10,
+      "feedback": "nays",
+      "gradedBy": "u_teacher_1",
+      "returnedAt": "2025-12-12T11:26:39.552Z",
+      "updatedAt": "2025-12-12T11:26:39.552Z"
+    },
+    {
+      "id": "g_bdd235f1-723d-4d8e-9fd0-f5f0e90ad7a6",
+      "submissionId": "s_e3bdb5a3-c02e-49b2-bd53-3d18cfc6e956",
+      "score": 10,
+      "feedback": "",
+      "gradedBy": "u_teacher_1",
+      "returnedAt": "2025-12-12T11:51:59.923Z",
+      "updatedAt": "2025-12-12T11:51:59.923Z"
+    },
+    {
+      "id": "g_b3a75769-e48b-4a7b-87c2-39671b8dfd30",
+      "submissionId": "s_321f6f53-9d6e-4421-a9d1-2842e44b990b",
+      "score": 10,
+      "feedback": "",
+      "gradedBy": "u_teacher_1",
+      "returnedAt": "2025-12-12T11:52:09.046Z",
+      "updatedAt": "2025-12-12T11:52:09.046Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "n_a690d34e-9cf1-4767-bcc7-d30ddc9ff39b",
+      "userId": "u_student_1",
+      "type": "activity_published",
+      "title": "New activity",
+      "body": "Math 69: Nyahaha",
+      "payload": {
+        "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+        "activityId": "a_4355a019-2e8b-49c8-a37b-4a43c7dcb1b5"
+      },
+      "createdAt": "2025-12-12T11:14:26.714Z",
+      "readAt": "2025-12-12T11:14:37.213Z"
+    },
+    {
+      "id": "n_80001c10-7aa0-461b-90dc-2d79040e89f9",
+      "userId": "u_teacher_1",
+      "type": "submission_received",
+      "title": "Submission received",
+      "body": "Nyahaha submitted",
+      "payload": {
+        "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+        "activityId": "a_4355a019-2e8b-49c8-a37b-4a43c7dcb1b5",
+        "submissionId": "s_5aa09d06-d249-49fc-9ed2-a6791a7450b5",
+        "studentId": "u_student_1"
+      },
+      "createdAt": "2025-12-12T11:14:48.449Z",
+      "readAt": "2025-12-12T11:15:01.381Z"
+    },
+    {
+      "id": "n_35f2571f-eee4-42fe-9b68-c780068e2c7b",
+      "userId": "u_student_1",
+      "type": "grade_returned",
+      "title": "Grade returned",
+      "body": "Nyahaha: 6/10",
+      "payload": {
+        "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+        "activityId": "a_4355a019-2e8b-49c8-a37b-4a43c7dcb1b5",
+        "submissionId": "s_5aa09d06-d249-49fc-9ed2-a6791a7450b5",
+        "gradeId": "g_ab8fa4f7-3e25-405b-a12b-c330df3920aa"
+      },
+      "createdAt": "2025-12-12T11:15:17.842Z",
+      "readAt": "2025-12-12T11:15:29.798Z"
+    },
+    {
+      "id": "n_bf514ded-6bfe-4fb5-ac6d-d39a15bb83bd",
+      "userId": "u_student_1",
+      "type": "activity_published",
+      "title": "New activity",
+      "body": "Math 101: Hahaha",
+      "payload": {
+        "classId": "c_1",
+        "activityId": "a_814d34c0-4a1c-4c3e-bd5e-f2bc8402de82"
+      },
+      "createdAt": "2025-12-12T11:25:46.996Z",
+      "readAt": "2025-12-12T11:25:59.546Z"
+    },
+    {
+      "id": "n_10fadbf4-b4ae-47f9-bc65-98d92892802f",
+      "userId": "u_teacher_1",
+      "type": "submission_received",
+      "title": "Submission received",
+      "body": "Hahaha submitted (file)",
+      "payload": {
+        "classId": "c_1",
+        "activityId": "a_814d34c0-4a1c-4c3e-bd5e-f2bc8402de82",
+        "submissionId": "s_a9162cc9-32e7-4e8a-99b9-b3f2d335ed8e",
+        "studentId": "u_student_1"
+      },
+      "createdAt": "2025-12-12T11:26:08.936Z",
+      "readAt": "2025-12-12T11:26:47.132Z"
+    },
+    {
+      "id": "n_bb5f6699-d292-41e1-9122-9428e72aeacf",
+      "userId": "u_teacher_1",
+      "type": "submission_received",
+      "title": "Submission updated",
+      "body": "Hahaha updated",
+      "payload": {
+        "classId": "c_1",
+        "activityId": "a_814d34c0-4a1c-4c3e-bd5e-f2bc8402de82",
+        "submissionId": "s_a9162cc9-32e7-4e8a-99b9-b3f2d335ed8e",
+        "studentId": "u_student_1"
+      },
+      "createdAt": "2025-12-12T11:26:11.614Z",
+      "readAt": "2025-12-12T11:26:27.347Z"
+    },
+    {
+      "id": "n_3807140c-5959-4eec-ae3b-2a90aadecd34",
+      "userId": "u_student_1",
+      "type": "grade_returned",
+      "title": "Grade returned",
+      "body": "Hahaha: 10/10",
+      "payload": {
+        "classId": "c_1",
+        "activityId": "a_814d34c0-4a1c-4c3e-bd5e-f2bc8402de82",
+        "submissionId": "s_a9162cc9-32e7-4e8a-99b9-b3f2d335ed8e",
+        "gradeId": "g_4588b5c8-b94b-4ff9-a103-85b85ab34714"
+      },
+      "createdAt": "2025-12-12T11:26:39.553Z",
+      "readAt": "2025-12-12T11:26:55.227Z"
+    },
+    {
+      "id": "n_7f64a270-111b-449f-aa5f-770f533c9359",
+      "userId": "u_teacher_1",
+      "type": "submission_received",
+      "title": "Submission updated",
+      "body": "Hahaha updated",
+      "payload": {
+        "classId": "c_1",
+        "activityId": "a_814d34c0-4a1c-4c3e-bd5e-f2bc8402de82",
+        "submissionId": "s_a9162cc9-32e7-4e8a-99b9-b3f2d335ed8e",
+        "studentId": "u_student_1"
+      },
+      "createdAt": "2025-12-12T11:45:03.739Z",
+      "readAt": "2025-12-12T11:47:08.303Z"
+    },
+    {
+      "id": "n_825736e5-e058-457a-8808-8548af9389e9",
+      "userId": "u_student_1",
+      "type": "activity_published",
+      "title": "New activity",
+      "body": "Math 69: kukuku",
+      "payload": {
+        "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+        "activityId": "a_2717efed-53b0-464c-ac02-e3c02b50d17a"
+      },
+      "createdAt": "2025-12-12T11:46:08.176Z",
+      "readAt": "2025-12-12T11:46:24.926Z"
+    },
+    {
+      "id": "n_f0ca3332-aced-468c-a827-0229d5274504",
+      "userId": "u_student_1",
+      "type": "activity_published",
+      "title": "New activity",
+      "body": "Math 69: kekekekek",
+      "payload": {
+        "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+        "activityId": "a_2170d8c1-89f3-45be-94b5-b3e4d6c7fae9"
+      },
+      "createdAt": "2025-12-12T11:46:15.091Z",
+      "readAt": "2025-12-12T11:46:24.926Z"
+    },
+    {
+      "id": "n_fcddbc7e-f2c4-482f-8223-cd7d69fa5f33",
+      "userId": "u_teacher_1",
+      "type": "submission_received",
+      "title": "Submission received",
+      "body": "kukuku submitted",
+      "payload": {
+        "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+        "activityId": "a_2717efed-53b0-464c-ac02-e3c02b50d17a",
+        "submissionId": "s_e3bdb5a3-c02e-49b2-bd53-3d18cfc6e956",
+        "studentId": "u_student_1"
+      },
+      "createdAt": "2025-12-12T11:46:56.715Z",
+      "readAt": "2025-12-12T11:47:08.303Z"
+    },
+    {
+      "id": "n_265ea5aa-fcd3-4db5-892f-2948e1cb8518",
+      "userId": "u_teacher_1",
+      "type": "submission_received",
+      "title": "Submission received",
+      "body": "kekekekek submitted",
+      "payload": {
+        "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+        "activityId": "a_2170d8c1-89f3-45be-94b5-b3e4d6c7fae9",
+        "submissionId": "s_321f6f53-9d6e-4421-a9d1-2842e44b990b",
+        "studentId": "u_student_1"
+      },
+      "createdAt": "2025-12-12T11:47:02.634Z",
+      "readAt": "2025-12-12T11:47:08.303Z"
+    },
+    {
+      "id": "n_c5f96a93-ad55-4c54-9913-286bf6f55d8d",
+      "userId": "u_student_1",
+      "type": "grade_returned",
+      "title": "Grade returned",
+      "body": "kukuku: 10/10",
+      "payload": {
+        "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+        "activityId": "a_2717efed-53b0-464c-ac02-e3c02b50d17a",
+        "submissionId": "s_e3bdb5a3-c02e-49b2-bd53-3d18cfc6e956",
+        "gradeId": "g_bdd235f1-723d-4d8e-9fd0-f5f0e90ad7a6"
+      },
+      "createdAt": "2025-12-12T11:51:59.924Z",
+      "readAt": "2025-12-12T12:00:08.404Z"
+    },
+    {
+      "id": "n_e6f94ed7-6d7c-441c-a5ba-9b4870640e94",
+      "userId": "u_student_1",
+      "type": "grade_returned",
+      "title": "Grade returned",
+      "body": "kekekekek: 10/10",
+      "payload": {
+        "classId": "c_10f40db5-7f4d-4efb-ac58-3e541756a03c",
+        "activityId": "a_2170d8c1-89f3-45be-94b5-b3e4d6c7fae9",
+        "submissionId": "s_321f6f53-9d6e-4421-a9d1-2842e44b990b",
+        "gradeId": "g_b3a75769-e48b-4a7b-87c2-39671b8dfd30"
+      },
+      "createdAt": "2025-12-12T11:52:09.048Z",
+      "readAt": "2025-12-12T12:00:08.404Z"
+    }
+  ]
+}
