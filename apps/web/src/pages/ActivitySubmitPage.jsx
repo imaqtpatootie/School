@@ -4,6 +4,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { api } from '../api/client.js';
 
+const isImageFile = (filename) => {
+  const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'];
+  const extension = filename.split('.').pop().toLowerCase();
+  return imageExtensions.includes(extension);
+};
+
 export default function ActivitySubmitPage() {
   const { classId, activityId } = useParams();
   const navigate = useNavigate();
@@ -145,21 +151,61 @@ export default function ActivitySubmitPage() {
               </div>
               {isUploading && <div className="mt-2 text-sm">Uploading...</div>}
 
-              <div className="mt-3 grid grid-cols-1 gap-2">
-                {(mySubmission?.attachments ?? []).map((a) => (
-                  <a
-                    key={a.id}
-                    className="text-sm text-slate-700 hover:text-slate-900 underline"
-                    href={api.attachmentDownloadUrl(mySubmission.id, a.id)}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {a.originalName}
-                  </a>
-                ))}
-                {(mySubmission?.attachments ?? []).length === 0 && (
-                  <div className="text-sm text-slate-600">No attachments yet.</div>
-                )}
+              <div className="mt-3">
+                {(() => {
+                  const attachments = mySubmission?.attachments ?? [];
+                  const imageAttachments = attachments.filter(a => isImageFile(a.originalName));
+                  const otherAttachments = attachments.filter(a => !isImageFile(a.originalName));
+                  
+                  return (
+                    <>
+                      {imageAttachments.length > 0 && (
+                        <div className="mb-3">
+                          <div className="text-xs font-medium text-slate-600 mb-2">
+                            Images ({imageAttachments.length})
+                          </div>
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                            {imageAttachments.map((a) => (
+                              <div key={a.id} className="border border-slate-200 rounded-lg p-2">
+                                <img
+                                  src={api.attachmentDownloadUrl(mySubmission.id, a.id)}
+                                  alt={a.originalName}
+                                  className="w-full h-32 object-cover rounded cursor-pointer hover:opacity-80 transition-opacity"
+                                  onClick={() => window.open(api.attachmentDownloadUrl(mySubmission.id, a.id), '_blank')}
+                                />
+                                <div className="mt-1">
+                                  <span className="text-xs text-slate-600 truncate block" title={a.originalName}>
+                                    {a.originalName}
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {otherAttachments.length > 0 && (
+                        <div className="grid grid-cols-1 gap-1">
+                          {otherAttachments.map((a) => (
+                            <a
+                              key={a.id}
+                              className="text-sm text-slate-700 hover:text-slate-900 underline"
+                              href={api.attachmentDownloadUrl(mySubmission.id, a.id)}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {a.originalName}
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                      
+                      {attachments.length === 0 && (
+                        <div className="text-sm text-slate-600">No attachments yet.</div>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             </div>
 

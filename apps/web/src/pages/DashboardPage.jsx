@@ -3,7 +3,49 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
 import { api } from '../api/client.js';
-import { DashboardSkeleton } from '../components/Skeleton';
+
+// Utility function to format relative time
+function formatRelativeTime(timestamp) {
+  const now = new Date();
+  const date = new Date(timestamp);
+  const diffMs = now - date;
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) return 'just now';
+  if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+  if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+  if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+  
+  return date.toLocaleDateString();
+}
+
+// Copy to clipboard utility
+async function copyToClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (err) {
+    // Fallback for older browsers
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.position = 'fixed';
+    textArea.style.left = '-999999px';
+    textArea.style.top = '-999999px';
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    try {
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      return true;
+    } catch (fallbackErr) {
+      document.body.removeChild(textArea);
+      return false;
+    }
+  }
+}
 
 export default function DashboardPage() {
   const qc = useQueryClient();
@@ -16,10 +58,19 @@ export default function DashboardPage() {
   const [newClassSection, setNewClassSection] = useState('');
   const [createError, setCreateError] = useState('');
   const [isCreating, setIsCreating] = useState(false);
+  const [copiedCode, setCopiedCode] = useState('');
 
   const [joinCode, setJoinCode] = useState('');
   const [joinError, setJoinError] = useState('');
   const [isJoining, setIsJoining] = useState(false);
+
+  const handleCopyJoinCode = async (joinCode) => {
+    const success = await copyToClipboard(joinCode);
+    if (success) {
+      setCopiedCode(joinCode);
+      setTimeout(() => setCopiedCode(''), 2000); // Clear after 2 seconds
+    }
+  };
 
   async function onLogout() {
     try {
@@ -62,66 +113,25 @@ export default function DashboardPage() {
     }
   }
 
-  // Show skeleton loader while loading
-  if (me.isLoading || classes.isLoading || notifications.isLoading) {
-    return (
-      <div className="min-h-screen bg-slate-50 p-4">
-        <DashboardSkeleton />
-      </div>
-    );
-  }
-
-  // Handle errors
-  if (me.isError) {
-    return (
-      <div className="min-h-screen bg-slate-50 p-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg">
-            <h3 className="font-medium">Error loading dashboard</h3>
-            <p className="text-sm mt-1">{me.error?.message || 'Failed to load user data'}</p>
-            <button 
-              onClick={() => me.refetch()}
-              className="mt-2 px-3 py-1 bg-red-100 hover:bg-red-200 text-red-800 rounded text-sm"
-            >
-              Retry
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="bg-white border-b border-slate-200">
         <div className="max-w-4xl mx-auto p-4 flex items-center justify-between">
           <div>
             <div className="text-lg font-semibold">School Activity System</div>
-            <div className="text-sm text-slate-600">
-              {me.isLoading ? (
-                <div className="h-4 w-48 bg-slate-200 rounded animate-pulse"></div>
-              ) : (
-                `Signed in as ${me.data?.user?.name || 'User'}`
-              )}
-            </div>
+            <div className="text-sm text-slate-600">Signed in as {me.data?.user?.name}</div>
           </div>
           <div className="flex items-center gap-4">
-            <Link to="/notifications" className="text-sm font-medium text-slate-700 hover:text-slate-900 flex items-center">
+            <Link to="/notifications" className="text-sm font-medium text-slate-700 hover:text-slate-900">
               Notifications
-              {notifications.isLoading ? (
-                <span className="ml-2 h-5 w-5 bg-slate-200 rounded-full animate-pulse"></span>
-              ) : (notifications.data?.unreadCount ?? 0) > 0 ? (
+              {(notifications.data?.unreadCount ?? 0) > 0 && (
                 <span className="ml-2 inline-flex items-center rounded-full bg-slate-900 text-white text-xs px-2 py-0.5">
                   {notifications.data.unreadCount}
                 </span>
-              ) : null}
+              )}
             </Link>
-            <button 
-              className="text-sm font-medium text-slate-700 hover:text-slate-900" 
-              onClick={onLogout}
-              disabled={me.isLoading}
-            >
-              {me.isLoading ? 'Loading...' : 'Logout'}
+            <button className="text-sm font-medium text-slate-700 hover:text-slate-900" onClick={onLogout}>
+              Logout
             </button>
           </div>
         </div>
@@ -180,47 +190,50 @@ export default function DashboardPage() {
             <div className="mt-2 text-xs text-slate-500">Ask your teacher for the join code.</div>
           </div>
         )}
-        {classes.isError ? (
-          <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-            <h3 className="font-medium text-red-800">Error loading classes</h3>
-            <p className="text-sm text-red-700 mt-1">{classes.error?.message || 'Failed to load classes'}</p>
-            <button 
-              onClick={() => classes.refetch()}
-              className="mt-2 px-3 py-1 bg-red-100 hover:bg-red-200 text-red-800 rounded text-sm"
+        {classes.isLoading && <div className="mt-3 text-sm">Loading...</div>}
+        {classes.isError && <div className="mt-3 text-sm text-red-600">{String(classes.error?.message)}</div>}
+
+        <div className="mt-4 grid grid-cols-1 gap-3">
+          {(classes.data?.classes ?? []).map((c) => (
+            <Link
+              key={c.id}
+              to={`/classes/${c.id}`}
+              className="rounded-xl bg-white border border-slate-200 p-4 hover:border-slate-300"
             >
-              Retry
-            </button>
-          </div>
-        ) : (
-          <div className="mt-4 grid grid-cols-1 gap-3">
-            {classes.data?.classes?.length > 0 ? (
-              classes.data.classes.map((c) => (
-                <Link
-                  key={c.id}
-                  to={`/classes/${c.id}`}
-                  className="block rounded-xl bg-white border border-slate-200 p-4 hover:border-slate-300 transition-colors duration-200"
-                >
-                  <div className="font-semibold text-slate-900">{c.name}</div>
-                  <div className="text-sm text-slate-600 mt-1">Section: {c.section}</div>
-                  {me.data?.user?.role === 'teacher' && (
-                    <div className="mt-2">
-                      <span className="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded">
-                        Join code: {c.joinCode}
-                      </span>
-                    </div>
-                  )}
-                </Link>
-              ))
-            ) : (
-              <div className="text-center py-8 bg-white rounded-xl border border-slate-200">
-                <p className="text-slate-500">No classes found</p>
-                {me.data?.user?.role === 'teacher' && (
-                  <p className="text-sm text-slate-400 mt-1">Create your first class to get started</p>
-                )}
-              </div>
-            )}
-          </div>
-        )}
+              <div className="font-semibold">{c.name}</div>
+              <div className="text-sm text-slate-600">Section: {c.section}</div>
+              {me.data?.user?.role === 'teacher' && (
+                <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
+                  <span>Join code: {c.joinCode}</span>
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleCopyJoinCode(c.joinCode);
+                    }}
+                    className="text-slate-400 hover:text-slate-600 transition-colors"
+                    title="Copy join code"
+                  >
+                    {copiedCode === c.joinCode ? (
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                    ) : (
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      </svg>
+                    )}
+                  </button>
+                </div>
+              )}
+              {c.lastActivity && (
+                <div className="text-xs text-slate-500 mt-1">
+                  Last activity: {formatRelativeTime(c.lastActivity)}
+                </div>
+              )}
+            </Link>
+          ))}
+        </div>
       </main>
     </div>
   );

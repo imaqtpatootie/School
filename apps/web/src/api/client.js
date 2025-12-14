@@ -68,6 +68,10 @@ export const api = {
     }),
   uploadSubmissionAttachment: (activityId, file) =>
     uploadFile(`/api/activities/${activityId}/submissions/attachment`, file),
+  uploadActivityAttachment: (activityId, file) =>
+    uploadFile(`/api/activities/${activityId}/attachments`, file),
+  activityAttachmentDownloadUrl: (activityId, attachmentId) =>
+    `/api/activities/${activityId}/attachments/${attachmentId}`,
   attachmentDownloadUrl: (submissionId, attachmentId) =>
     `/api/submissions/${submissionId}/attachments/${attachmentId}`,
   mySubmissionsForClass: (classId) => request(`/api/classes/${classId}/my-submissions`),

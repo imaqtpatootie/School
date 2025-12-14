@@ -247,7 +247,38 @@ app.get('/api/classes', requireAuth, async (req, res) => {
 
   if (user.role === 'teacher') {
     const classes = db.classes.filter((c) => c.teacherId === user.id);
-    return res.json({ classes });
+    
+    // Add last activity timestamp for each class
+    const classesWithActivity = classes.map(c => {
+      // Get all activities for this class
+      const classActivities = db.activities.filter(a => a.classId === c.id);
+      const submissions = db.submissions.filter(s => 
+        classActivities.some(a => a.id === s.activityId)
+      );
+      const grades = db.grades.filter(g => 
+        submissions.some(s => s.id === g.submissionId)
+      );
+      
+      // Find the most recent activity timestamp
+      const timestamps = [
+        ...classActivities.map(a => new Date(a.publishedAt || a.createdAt || '1970-01-01')),
+        ...submissions.map(s => new Date(s.submittedAt || s.createdAt || '1970-01-01')),
+        ...grades.map(g => new Date(g.returnedAt || g.createdAt || '1970-01-01')),
+        new Date(c.createdAt || '1970-01-01')
+      ];
+      
+      const lastActivity = new Date(Math.max(...timestamps));
+      
+      return {
+        ...c,
+        lastActivity: lastActivity.toISOString()
+      };
+    });
+    
+    // Sort by last activity (most recent first)
+    classesWithActivity.sort((a, b) => new Date(b.lastActivity) - new Date(a.lastActivity));
+    
+    return res.json({ classes: classesWithActivity });
   }
 
   const enrolledClassIds = db.enrollments
@@ -281,7 +312,8 @@ app.post('/api/classes', requireAuth, async (req, res) => {
     name: body.name,
     section: body.section,
     teacherId: user.id,
-    joinCode
+    joinCode,
+    createdAt: new Date().toISOString()
   };
 
   await store.update((next) => {
@@ -360,37 +392,115 @@ app.post('/api/classes/:classId/activities', requireAuth, async (req, res) => {
     dueAt: body.dueAt,
     maxPoints: body.maxPoints,
     publishedAt: body.published ? new Date().toISOString() : null,
-    archivedAt: null
+    archivedAt: null,
+    attachments: []
   };
 
   await store.update((next) => {
     next.activities.push(created);
-    next.notifications ??= [];
-    const studentIds = (next.enrollments ?? [])
-      .filter((e) => e.classId === klass.id && e.status === 'active')
-      .map((e) => e.studentId);
-    for (const studentId of studentIds) {
-      next.notifications.push(
-        createNotification({
-          userId: studentId,
-          type: 'activity_published',
-          title: 'New activity',
-          body: `${klass.name}: ${created.title}`,
-          payload: { classId: klass.id, activityId: created.id }
-        })
-      );
+    if (body.published) {
+      next.notifications ??= [];
+      const studentIds = (db.enrollments ?? [])
+        .filter((e) => e.classId === klass.id && e.status === 'active')
+        .map((e) => e.studentId);
+      for (const studentId of studentIds) {
+        next.notifications.push(
+          createNotification({
+            userId: studentId,
+            type: 'activity_published',
+            title: 'New activity',
+            body: `${klass.name}: ${created.title}`,
+            payload: { classId: klass.id, activityId: created.id }
+          })
+        );
+      }
     }
     return next;
   });
 
-  const studentIds = (db.enrollments ?? [])
-    .filter((e) => e.classId === klass.id && e.status === 'active')
-    .map((e) => e.studentId);
-  for (const studentId of studentIds) {
-    broadcastNotificationUpdate(studentId, 'activity_published');
+  if (body.published) {
+    const studentIds = (db.enrollments ?? [])
+      .filter((e) => e.classId === klass.id && e.status === 'active')
+      .map((e) => e.studentId);
+    for (const studentId of studentIds) {
+      broadcastNotificationUpdate(studentId, 'activity_published');
+    }
   }
 
   res.status(201).json({ activity: created });
+});
+
+app.post(
+  '/api/activities/:activityId/attachments',
+  requireAuth,
+  upload.single('file'),
+  async (req, res) => {
+    const db = await store.read();
+    const user = db.users.find((u) => u.id === req.userId);
+    if (!user) return res.status(401).json({ error: 'UNAUTHENTICATED' });
+    if (user.role !== 'teacher') return res.status(403).json({ error: 'FORBIDDEN' });
+
+    const activity = db.activities.find((a) => a.id === req.params.activityId);
+    if (!activity) return res.status(404).json({ error: 'ACTIVITY_NOT_FOUND' });
+
+    const klass = db.classes.find((c) => c.id === activity.classId);
+    if (!klass) return res.status(404).json({ error: 'CLASS_NOT_FOUND' });
+    if (klass.teacherId !== user.id) return res.status(403).json({ error: 'FORBIDDEN' });
+
+    if (!req.file) return res.status(400).json({ error: 'NO_FILE' });
+
+    const attachment = {
+      id: `f_${crypto.randomUUID()}`,
+      originalName: req.file.originalname,
+      storedName: req.file.filename,
+      mimeType: req.file.mimetype,
+      size: req.file.size,
+      uploadedAt: new Date().toISOString()
+    };
+
+    await store.update((next) => {
+      const activityIndex = next.activities.findIndex((a) => a.id === activity.id);
+      if (activityIndex >= 0) {
+        next.activities[activityIndex].attachments ??= [];
+        next.activities[activityIndex].attachments.push(attachment);
+      }
+      return next;
+    });
+
+    res.status(201).json({ attachment });
+  }
+);
+
+app.get('/api/activities/:activityId/attachments/:attachmentId', requireAuth, async (req, res) => {
+  const db = await store.read();
+  const user = db.users.find((u) => u.id === req.userId);
+  if (!user) return res.status(401).json({ error: 'UNAUTHENTICATED' });
+
+  const activity = db.activities.find((a) => a.id === req.params.activityId);
+  if (!activity) return res.status(404).json({ error: 'ACTIVITY_NOT_FOUND' });
+
+  const klass = db.classes.find((c) => c.id === activity.classId);
+  if (!klass) return res.status(404).json({ error: 'CLASS_NOT_FOUND' });
+
+  const isTeacher = user.role === 'teacher' && klass.teacherId === user.id;
+  const isEnrolled = user.role === 'student' && 
+    db.enrollments.some((e) => e.classId === klass.id && e.studentId === user.id && e.status === 'active');
+  
+  if (!isTeacher && !isEnrolled) return res.status(403).json({ error: 'FORBIDDEN' });
+
+  const attachment = (activity.attachments ?? []).find((a) => a.id === req.params.attachmentId);
+  if (!attachment) return res.status(404).json({ error: 'ATTACHMENT_NOT_FOUND' });
+
+  const filePath = path.join(fileURLToPath(uploadsDir), attachment.storedName);
+  
+  // For images, serve inline to display in browser instead of downloading
+  if (attachment.mimeType.startsWith('image/')) {
+    res.setHeader('Content-Type', attachment.mimeType);
+    res.setHeader('Content-Disposition', `inline; filename="${attachment.originalName}"`);
+    res.sendFile(filePath);
+  } else {
+    res.download(filePath, attachment.originalName);
+  }
 });
 
 app.post('/api/activities/:activityId/submissions', requireAuth, async (req, res) => {
@@ -461,20 +571,28 @@ app.post('/api/activities/:activityId/submissions', requireAuth, async (req, res
   await store.update((next) => {
     const idx = next.submissions.findIndex((s) => s.id === existing.id);
     if (idx >= 0) next.submissions[idx] = updated;
-    next.notifications ??= [];
-    next.notifications.push(
-      createNotification({
-        userId: klass.teacherId,
-        type: 'submission_received',
-        title: 'Submission updated',
-        body: `${activity.title} updated`,
-        payload: { classId: klass.id, activityId: activity.id, submissionId: updated.id, studentId: user.id }
-      })
-    );
     return next;
   });
 
-  broadcastNotificationUpdate(klass.teacherId, 'submission_updated');
+  // Only send notification if this submission doesn't already have content
+  // (no text and no attachments) - this handles the case where student submits
+  // text first, then files, or files first, then text
+  if (!existing.bodyText && (!existing.attachments || existing.attachments.length === 0)) {
+    await store.update((next) => {
+      next.notifications ??= [];
+      next.notifications.push(
+        createNotification({
+          userId: klass.teacherId,
+          type: 'submission_received',
+          title: 'Submission received',
+          body: `${activity.title} submitted`,
+          payload: { classId: klass.id, activityId: activity.id, submissionId: updated.id, studentId: user.id }
+        })
+      );
+      return next;
+    });
+    broadcastNotificationUpdate(klass.teacherId, 'submission_received');
+  }
 
   res.json({ submission: updated });
 });
@@ -557,20 +675,27 @@ app.post(
     await store.update((next) => {
       const idx = next.submissions.findIndex((s) => s.id === existing.id);
       if (idx >= 0) next.submissions[idx] = updated;
-      next.notifications ??= [];
-      next.notifications.push(
-        createNotification({
-          userId: klass.teacherId,
-          type: 'submission_received',
-          title: 'Submission updated',
-          body: `${activity.title} updated (file)`,
-          payload: { classId: klass.id, activityId: activity.id, submissionId: updated.id, studentId: user.id }
-        })
-      );
       return next;
     });
 
-    broadcastNotificationUpdate(klass.teacherId, 'submission_updated');
+    // Only send notification if this is the first attachment being added to a submission
+    // that doesn't already have content (text or other attachments)
+    if (!existing.bodyText && (!existing.attachments || existing.attachments.length === 0)) {
+      await store.update((next) => {
+        next.notifications ??= [];
+        next.notifications.push(
+          createNotification({
+            userId: klass.teacherId,
+            type: 'submission_received',
+            title: 'Submission received',
+            body: `${activity.title} submitted (file)`,
+            payload: { classId: klass.id, activityId: activity.id, submissionId: updated.id, studentId: user.id }
+          })
+        );
+        return next;
+      });
+      broadcastNotificationUpdate(klass.teacherId, 'submission_received');
+    }
 
     res.json({ submission: updated, attachment });
   }
@@ -598,7 +723,15 @@ app.get('/api/submissions/:submissionId/attachments/:attachmentId', requireAuth,
   if (!attachment) return res.status(404).json({ error: 'ATTACHMENT_NOT_FOUND' });
 
   const filePath = path.join(fileURLToPath(uploadsDir), attachment.storedName);
-  res.download(filePath, attachment.originalName);
+  
+  // For images, serve inline to display in browser instead of downloading
+  if (attachment.mimeType.startsWith('image/')) {
+    res.setHeader('Content-Type', attachment.mimeType);
+    res.setHeader('Content-Disposition', `inline; filename="${attachment.originalName}"`);
+    res.sendFile(filePath);
+  } else {
+    res.download(filePath, attachment.originalName);
+  }
 });
 
 app.get('/api/classes/:classId/my-submissions', requireAuth, async (req, res) => {
